@@ -32,6 +32,18 @@ local function herdr(args)
   return ok and data.result or nil
 end
 
+local function select_agent(agents, display_name, callback)
+  if #agents <= 1 then
+    return callback(agents[1])
+  end
+  vim.ui.select(agents, {
+    prompt = 'Pick ' .. display_name,
+    format_item = function(a)
+      return a.agent_name .. '  ' .. a.title
+    end,
+  }, callback)
+end
+
 -- Inside herdr kitty only sees the herdr window, but herdr reports which agent
 -- each pane runs. Picks from the agents in the same herdr tab as this nvim.
 local function pick_herdr_agent(target, display_name, callback)
@@ -51,15 +63,57 @@ local function pick_herdr_agent(target, display_name, callback)
     end
   end
 
-  if #agents <= 1 then
-    return callback(agents[1])
+  select_agent(agents, display_name, callback)
+end
+
+-- Runs on the Rex server: lists the foreground process of every other pane in this nvim's tab.
+local rex_tab_processes = [[
+local self = rex.args.self
+local function contains(t, v)
+  for _, x in ipairs(t) do if x == v then return true end end
+end
+local function walk(node, out)
+  if not node then return end
+  if node.block_id then table.insert(out, node.block_id) end
+  if node.split then walk(node.split.before, out) walk(node.split.after, out) end
+end
+for _, w in ipairs(rex.session.view{}.windows) do
+  local ids = {}
+  for _, l in ipairs(w.layers or {}) do walk(l.layout, ids) end
+  if contains(ids, self) then
+    local found = {}
+    for _, id in ipairs(ids) do
+      local p = id ~= self and rex.block.call("com.superlogical.terminal", "process", { block_id = id })
+      if p and p.foreground then
+        table.insert(found, { block_id = id, argv0 = p.foreground.argv0, cwd = p.foreground.cwd })
+      end
+    end
+    return found
   end
-  vim.ui.select(agents, {
-    prompt = 'Pick ' .. display_name,
-    format_item = function(a)
-      return a.agent_name .. '  ' .. a.title
-    end,
-  }, callback)
+end
+return {}
+]]
+
+-- Rex reports each pane's foreground process. Picks from the agents in the same Rex tab as this nvim.
+local function pick_rex_agent(target, display_name, callback)
+  local output = vim.fn.system({ 'rex', 'do', '-e', rex_tab_processes, 'self=' .. vim.env.REX_BLOCK, '--json' })
+  local ok, procs = pcall(vim.json.decode, output)
+  if vim.v.shell_error ~= 0 or not ok or type(procs) ~= 'table' then
+    return callback(nil)
+  end
+
+  local agents = {}
+  for _, p in ipairs(procs) do
+    local name = p.argv0 and vim.fs.basename(p.argv0)
+    if agent_names[name] and (target == 'agent' or name == target) then
+      table.insert(
+        agents,
+        { block_id = p.block_id, agent_name = agent_names[name], title = vim.fn.fnamemodify(p.cwd or '', ':~') }
+      )
+    end
+  end
+
+  select_agent(agents, display_name, callback)
 end
 
 local function send_current_file_reference(opts, target, display_name)
@@ -81,6 +135,17 @@ local function send_current_file_reference(opts, target, display_name)
       deliver(agent, function(a)
         vim.fn.system({ 'herdr', 'pane', 'send-text', a.pane_id, format .. ' ' })
         vim.fn.system({ 'herdr', 'agent', 'focus', a.pane_id })
+      end)
+    end)
+    return
+  end
+
+  if vim.env.REX_BLOCK then
+    pick_rex_agent(target, display_name, function(agent)
+      deliver(agent, function(a)
+        vim.system({ 'rex', 'send', '-b', a.block_id, format .. ' ' }, {}, function()
+          vim.system({ 'rex', 'focus', a.block_id })
+        end)
       end)
     end)
     return

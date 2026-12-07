@@ -68,5 +68,5 @@ vim.keymap.set(
   { 'n', 'v' },
   '<D-A-k>',
   ':AgentLine<CR>',
-  { desc = 'Send file path with line number to Claude or Codex' }
+  { silent = true, desc = 'Send file path with line number to Claude or Codex' }
 )
