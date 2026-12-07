@@ -146,7 +146,10 @@ return {
       vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
         group = vim.api.nvim_create_augroup('lint', { clear = true }),
         callback = function()
-          lint.try_lint()
+          -- luacheck reads the buffer from stdin and looks for .luacheckrc upward from its cwd,
+          -- so run it from the file's directory to pick up per-directory configs.
+          local dir = vim.fn.expand('%:p:h')
+          lint.try_lint(nil, { cwd = vim.fn.isdirectory(dir) == 1 and dir or nil })
         end,
       })
     end,
