@@ -2,9 +2,10 @@ return {
   {
     'iamcco/markdown-preview.nvim',
     ft = 'markdown',
-    build = function()
-      vim.fn['mkdp#util#install']()
-    end,
+    -- mkdp#util#install() is supposed to download a prebuilt binary into
+    -- app/bin, but it left nothing there. Install the node deps instead so the
+    -- plugin runs app/index.js with the system node.
+    build = 'cd app && yarn install --frozen-lockfile',
   },
   {
     'MeanderingProgrammer/render-markdown.nvim',
