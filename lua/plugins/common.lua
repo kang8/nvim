@@ -11,6 +11,11 @@ return {
           basic = false,
         },
       })
+      -- extra_ui makes floats and the popup menu 10% transparent. Their blank cells then show the
+      -- text underneath in a faint color, which terminals with contrast correction (Rex, Ghostty)
+      -- darken into readable stray characters.
+      vim.o.winblend = 0
+      vim.o.pumblend = 0
     end,
   },
   {
