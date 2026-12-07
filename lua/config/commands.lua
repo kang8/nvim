@@ -4,8 +4,7 @@ vim.api.nvim_create_user_command('SpaceTo', function(opts)
 end, { range = true, nargs = 1 })
 
 local function current_file_reference(opts)
-  local file_path = vim.fn.expand('%:p')
-  local relative_path = vim.fn.fnamemodify(file_path, ':.')
+  local home_path = vim.fn.expand('%:p:~')
 
   -- Check if called with a range (visual mode)
   if opts.range > 0 then
@@ -13,13 +12,13 @@ local function current_file_reference(opts)
     local end_line = opts.line2
 
     if start_line == end_line then
-      return string.format('@%s#L%d', relative_path, start_line)
+      return string.format('@%s#L%d', home_path, start_line)
     else
-      return string.format('@%s#L%d-%d', relative_path, start_line, end_line)
+      return string.format('@%s#L%d-%d', home_path, start_line, end_line)
     end
   end
 
-  return string.format('@%s', relative_path)
+  return string.format('@%s', home_path)
 end
 
 local agent_names = { claude = 'Claude', codex = 'Codex' }
