@@ -199,10 +199,12 @@ return {
     opts = {
       mux = { backend = 'smart-splits-backend-herdr' },
       move = {
-        -- At the outer edge of herdr, carry on to the neighboring kitty window
+        -- At the outer edge of herdr, carry on to the neighboring kitty window; in Rex, to the neighboring pane
         at_edge = function(ctx)
           if vim.env.HERDR_PANE_ID then
             vim.system({ vim.fn.expand('~/.config/herdr/kitty-neighbor.sh'), ctx.direction })
+          elseif vim.env.REX_BLOCK then
+            vim.system({ 'rex', 'focus', ctx.direction })
           end
         end,
       },
