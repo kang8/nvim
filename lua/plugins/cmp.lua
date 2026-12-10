@@ -32,7 +32,7 @@ return {
     },
     config = function(_, opts)
       -- Dim ghost text so it reads differently from real code
-      vim.api.nvim_set_hl(0, 'BlinkCmpGhostText', { link = 'Whitespace', default = true })
+      vim.api.nvim_set_hl(0, 'BlinkCmpGhostText', { link = 'Dimmed', default = true })
       require('blink.cmp').setup(opts)
     end,
   },
