@@ -21,6 +21,7 @@ require('lazy').setup({
     rtp = {
       -- disable some rtp plugins
       disabled_plugins = {
+        'dir', -- nvim 0.13 directory browser; nvim-tree handles directories
         'gzip',
         -- "matchit",
         -- "matchparen",
@@ -28,7 +29,7 @@ require('lazy').setup({
         'tarPlugin',
         'tohtml',
         'tutor',
-        'zipPlugin',
+        'zip', -- nvim 0.13 renamed zipPlugin.vim to zip.lua
       },
     },
   },
