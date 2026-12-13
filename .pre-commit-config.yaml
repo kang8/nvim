@@ -31,7 +31,10 @@ repos:
     rev: v1.53.0
     hooks:
       - id: typos
-  - repo: https://github.com/nozaq/pre-commit-deno
-    rev: 0.1.0
+  - repo: local
     hooks:
-      - id: deno-fmt
+      - id: dprint
+        name: dprint
+        language: system
+        entry: dprint fmt --allow-no-files
+        types_or: [json, markdown, toml, yaml]

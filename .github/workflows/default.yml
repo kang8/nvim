@@ -39,14 +39,14 @@ jobs:
       - run: |
           VIMRUNTIME=$(nvim --clean --headless -c 'echo $VIMRUNTIME' -c 'q' 2>&1) \
             lua-language-server --check lua --configpath "$PWD/.luarc.json" --checklevel=Warning
-  deno_fmt:
+  dprint:
+    name: dprint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: denoland/setup-deno@v2.0.5
+      - uses: dprint/check@v2.7
         with:
-          deno-version: v2.9.9 # Run with latest stable Deno.
-      - run: deno fmt --check
+          cache: true
   spelling:
     name: Spell Check with Typos
     runs-on: ubuntu-latest
