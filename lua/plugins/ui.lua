@@ -1,7 +1,7 @@
 return {
   {
     'echasnovski/mini.tabline',
-    event = 'BufReadPost',
+    event = 'VeryLazy',
     config = function()
       require('mini.tabline').setup({})
       vim.keymap.set('n', '<C-c>', function()
@@ -20,7 +20,7 @@ return {
     cond = function()
       return not vim.g.vscode
     end,
-    event = { 'UIEnter' },
+    event = 'VeryLazy',
     opts = {
       chunk = {
         enable = true,
@@ -37,7 +37,7 @@ return {
   },
   {
     'echasnovski/mini.trailspace',
-    event = 'BufReadPost',
+    event = 'VeryLazy',
     config = function()
       require('mini.trailspace').setup({})
 
@@ -108,6 +108,7 @@ return {
     cond = function()
       return not vim.g.vscode
     end,
+    event = 'CmdlineEnter',
     init = function()
       vim.o.cmdheight = 0
       -- With cmdheight=0, pending keys (e.g. `d3`) have nowhere to render; show them in the statusline (%S).
@@ -122,7 +123,7 @@ return {
   },
   {
     'Bekaboo/dropbar.nvim',
-    lazy = false,
+    event = 'VeryLazy',
     -- stylua: ignore
     keys = {
       { '<leader>mp', function() require('dropbar.api').pick() end, mode = { 'n' }, desc = 'breadcrumb: [M]enu [P]ick', },
@@ -206,7 +207,7 @@ return {
   },
   {
     'b0o/incline.nvim',
-    event = 'BufReadPre',
+    event = 'VeryLazy',
     config = function()
       require('incline').setup({
         highlight = {
@@ -226,6 +227,7 @@ return {
   },
   {
     'rasulomaroff/reactive.nvim',
+    event = 'VeryLazy',
     opts = {
       load = 'catppuccin-latte-cursorline-customize',
     },
@@ -265,6 +267,6 @@ return {
   },
   {
     'OXY2DEV/helpview.nvim',
-    lazy = false,
+    ft = 'help',
   },
 }

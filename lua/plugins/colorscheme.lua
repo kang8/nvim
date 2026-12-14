@@ -7,11 +7,23 @@ return {
       vim.cmd.colorscheme('catppuccin-latte')
     end,
     opts = {
-      auto_integrations = true, -- auto-detect installed plugins and enable their integrations (gitsigns/nvimtree/illuminate, etc.)
+      -- Explicit list avoids running `catppuccin.lib.detect_integrations` (which scans every plugin) on startup.
+      auto_integrations = false,
       integrations = {
-        -- kept explicit: not picked up by auto_integrations (dropbar also needs custom color_mode)
-        mini = true,
+        blink_cmp = true,
+        diffview = true,
         dropbar = { enabled = true, color_mode = true },
+        gitsigns = true,
+        hop = true,
+        illuminate = true,
+        mason = true,
+        mini = true,
+        nvim_surround = true,
+        nvimtree = true,
+        render_markdown = true,
+        telescope = true,
+        treesitter_context = true,
+        which_key = true,
       },
       transparent_background = true,
       custom_highlights = {

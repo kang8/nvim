@@ -18,7 +18,7 @@ return {
     vim.api.nvim_create_autocmd('BufEnter', {
       nested = true,
       callback = function()
-        if #vim.api.nvim_list_wins() == 1 and require('nvim-tree.utils').is_nvim_tree_buf() then
+        if #vim.api.nvim_list_wins() == 1 and vim.bo.filetype == 'NvimTree' then
           vim.cmd('quit')
         end
       end,
@@ -26,7 +26,9 @@ return {
 
     vim.api.nvim_create_autocmd({ 'QuitPre' }, {
       callback = function()
-        vim.cmd('NvimTreeClose')
+        if package.loaded['nvim-tree.api'] then
+          vim.cmd('NvimTreeClose')
+        end
       end,
     })
 

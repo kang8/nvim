@@ -2,7 +2,8 @@ return {
   {
     'nvim-treesitter/nvim-treesitter',
     branch = 'main',
-    lazy = false,
+    event = { 'BufReadPre', 'BufNewFile' },
+    cmd = { 'TSUpdate', 'TSInstall', 'TSUninstall', 'TSLog' },
     build = ':TSUpdate',
     config = function()
       require('nvim-treesitter').setup({
@@ -40,32 +41,52 @@ return {
     'nvim-treesitter/nvim-treesitter-textobjects',
     branch = 'main',
     dependencies = { 'nvim-treesitter/nvim-treesitter' },
-    config = function()
-      local select = require('nvim-treesitter-textobjects.select')
-
-      vim.keymap.set({ 'x', 'o' }, 'af', function()
-        select.select_textobject('@function.outer', 'textobjects')
-      end, { desc = 'Select outer function' })
-
-      vim.keymap.set({ 'x', 'o' }, 'if', function()
-        select.select_textobject('@function.inner', 'textobjects')
-      end, { desc = 'Select inner function' })
-
-      vim.keymap.set({ 'x', 'o' }, 'ac', function()
-        select.select_textobject('@class.outer', 'textobjects')
-      end, { desc = 'Select outer class' })
-
-      vim.keymap.set({ 'x', 'o' }, 'ic', function()
-        select.select_textobject('@class.inner', 'textobjects')
-      end, { desc = 'Select inner class' })
-
-      vim.keymap.set({ 'x', 'o' }, 'as', function()
-        select.select_textobject('@scope', 'locals')
-      end, { desc = 'Select language scope' })
-    end,
+    keys = {
+      {
+        'af',
+        function()
+          require('nvim-treesitter-textobjects.select').select_textobject('@function.outer', 'textobjects')
+        end,
+        mode = { 'x', 'o' },
+        desc = 'Select outer function',
+      },
+      {
+        'if',
+        function()
+          require('nvim-treesitter-textobjects.select').select_textobject('@function.inner', 'textobjects')
+        end,
+        mode = { 'x', 'o' },
+        desc = 'Select inner function',
+      },
+      {
+        'ac',
+        function()
+          require('nvim-treesitter-textobjects.select').select_textobject('@class.outer', 'textobjects')
+        end,
+        mode = { 'x', 'o' },
+        desc = 'Select outer class',
+      },
+      {
+        'ic',
+        function()
+          require('nvim-treesitter-textobjects.select').select_textobject('@class.inner', 'textobjects')
+        end,
+        mode = { 'x', 'o' },
+        desc = 'Select inner class',
+      },
+      {
+        'as',
+        function()
+          require('nvim-treesitter-textobjects.select').select_textobject('@scope', 'locals')
+        end,
+        mode = { 'x', 'o' },
+        desc = 'Select language scope',
+      },
+    },
   },
   {
     'nvim-treesitter/nvim-treesitter-context',
+    event = 'VeryLazy',
     opts = {
       max_lines = 3,
     },

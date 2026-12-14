@@ -23,9 +23,11 @@ require('lazy').setup({
       disabled_plugins = {
         'dir', -- nvim 0.13 directory browser; nvim-tree handles directories
         'gzip',
-        -- "matchit",
-        -- "matchparen",
+        'matchit', -- replaced by vim-matchup
+        'matchparen', -- replaced by vim-matchup
         'netrwPlugin',
+        'rplugin',
+        'spellfile',
         'tarPlugin',
         'tohtml',
         'tutor',

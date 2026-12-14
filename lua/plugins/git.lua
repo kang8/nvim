@@ -1,7 +1,7 @@
 return {
   {
     'lewis6991/gitsigns.nvim',
-    event = 'BufReadPre',
+    event = 'VeryLazy',
     opts = {
       signcolumn = false,
       numhl = true,
@@ -30,23 +30,41 @@ return {
   },
   {
     'tpope/vim-fugitive',
+    cmd = {
+      'G',
+      'Git',
+      'Gdiffsplit',
+      'Gvdiffsplit',
+      'Gread',
+      'Gwrite',
+      'Ggrep',
+      'GMove',
+      'GDelete',
+      'GBrowse',
+      'Gclog',
+    },
     dependencies = {
       'tpope/vim-git',
     },
-    config = function()
-      vim.keymap.set('n', '<D-g>', function()
-        local left_win = vim.fn.winnr() - 1
-        if 'fugitiveblame' == vim.bo.filetype then
-          vim.api.nvim_win_close(vim.api.nvim_get_current_win(), true)
-        elseif
-          left_win > 0 and 'fugitiveblame' == vim.bo[vim.api.nvim_win_get_buf(vim.fn.win_getid(left_win))].filetype
-        then
-          vim.api.nvim_win_close(vim.fn.win_getid(left_win), true)
-        else
-          vim.cmd('Git blame')
-        end
-      end, { desc = 'git: Toggle git blame' })
-
+    keys = {
+      {
+        '<D-g>',
+        function()
+          local left_win = vim.fn.winnr() - 1
+          if 'fugitiveblame' == vim.bo.filetype then
+            vim.api.nvim_win_close(vim.api.nvim_get_current_win(), true)
+          elseif
+            left_win > 0 and 'fugitiveblame' == vim.bo[vim.api.nvim_win_get_buf(vim.fn.win_getid(left_win))].filetype
+          then
+            vim.api.nvim_win_close(vim.fn.win_getid(left_win), true)
+          else
+            vim.cmd('Git blame')
+          end
+        end,
+        desc = 'git: Toggle git blame',
+      },
+    },
+    init = function()
       vim.api.nvim_create_autocmd('FileType', {
         desc = 'Set buffer-local options for fugitive blame buffers.',
         group = vim.api.nvim_create_augroup('FugitiveSettings', { clear = true }),

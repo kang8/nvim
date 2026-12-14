@@ -60,7 +60,7 @@ return {
   },
   {
     'RRethy/vim-illuminate',
-    event = 'BufReadPost',
+    event = 'VeryLazy',
     opts = {
       delay = 200,
       filetypes_denylist = {
@@ -83,19 +83,19 @@ return {
     cond = function()
       return not vim.g.vscode
     end,
-    event = 'BufReadPost',
+    event = 'VeryLazy',
     config = function()
       vim.g.matchup_matchparen_offscreen = { method = 'popup' }
     end,
   },
   {
     'nacro90/numb.nvim',
-    event = 'VeryLazy',
+    event = 'CmdlineEnter',
     config = true,
   },
   {
     'akinsho/toggleterm.nvim',
-    event = 'BufReadPost',
+    cmd = 'ToggleTerm',
     keys = {
       { '<Esc>', [[<C-\><C-n>]], mode = 't' },
       { '<D-j>', '<cmd>ToggleTerm direction=float<cr>', mode = { 'n', 't' } },
@@ -124,7 +124,7 @@ return {
   },
   {
     'folke/todo-comments.nvim',
-    event = { 'BufReadPost', 'BufNewFile' },
+    event = 'VeryLazy',
     opts = {
       signs = false, -- show icons in the signs column
     },
@@ -138,7 +138,6 @@ return {
     'smoka7/hop.nvim',
     lazy = true,
     version = '*',
-    event = { 'CursorHold', 'CursorHoldI' },
     keys = {
       { '<leader>w', '<cmd>HopWordMW<cr>', mode = { 'n', 'x' }, desc = 'jump: Goto word' },
       { '<leader>j', '<cmd>HopLineMW<cr>', mode = { 'n', 'x' }, desc = 'jump: Goto line' },
@@ -157,7 +156,7 @@ return {
   },
   {
     'tzachar/highlight-undo.nvim',
-    event = 'BufReadPost',
+    event = 'VeryLazy',
     -- match the native TextYankPost highlight set up in init below
     opts = {
       hlgroup = 'IncSearch',
@@ -192,7 +191,18 @@ return {
   },
   {
     'mrjones2014/smart-splits.nvim',
-    lazy = false,
+    keys = {
+      -- stylua: ignore start
+      { '<A-j>', function() require('smart-splits').move_cursor_down() end, desc = 'window: Move cursor to the DOWN adjacent window' },
+      { '<A-k>', function() require('smart-splits').move_cursor_up() end, desc = 'window: Move cursor to the UP adjacent window' },
+      { '<A-l>', function() require('smart-splits').move_cursor_right() end, desc = 'window: Move cursor to the RIGHT adjacent window' },
+      { '<A-h>', function() require('smart-splits').move_cursor_left() end, desc = 'window: Move cursor to the LEFT adjacent window' },
+      { '<C-A-j>', function() require('smart-splits').resize_down() end, desc = 'window: Resize current window DOWN' },
+      { '<C-A-k>', function() require('smart-splits').resize_up() end, desc = 'window: Resize current window UP' },
+      { '<C-A-h>', function() require('smart-splits').resize_left() end, desc = 'window: Resize current window LEFT' },
+      { '<C-A-l>', function() require('smart-splits').resize_right() end, desc = 'window: Resize current window RIGHT' },
+      -- stylua: ignore end
+    },
     dependencies = {
       { 'adriankarlen/smart-splits-backend-herdr', main = 'smart-splits-backend-herdr', opts = {} },
     },
@@ -209,23 +219,10 @@ return {
         end,
       },
     },
-    config = function(_, opts)
-      require('smart-splits').setup(opts)
-
-      -- stylua: ignore start
-      vim.keymap.set('n', '<A-j>', require('smart-splits').move_cursor_down, { desc = 'window: Move cursor to the DOWN adjacent window' })
-      vim.keymap.set('n', '<A-k>', require('smart-splits').move_cursor_up, { desc = 'window: Move cursor to the UP adjacent window' })
-      vim.keymap.set('n', '<A-l>', require('smart-splits').move_cursor_right, { desc = 'window: Move cursor to the RIGHT adjacent window' })
-      vim.keymap.set('n', '<A-h>', require('smart-splits').move_cursor_left, { desc = 'window: Move cursor to the LEFT adjacent window' })
-      vim.keymap.set('n', '<C-A-j>', require('smart-splits').resize_down, { desc = 'window: Resize current window DOWN' })
-      vim.keymap.set('n', '<C-A-k>', require('smart-splits').resize_up, { desc = 'window: Resize current window UP' })
-      vim.keymap.set('n', '<C-A-h>', require('smart-splits').resize_left, { desc = 'window: Resize current window LEFT' })
-      vim.keymap.set('n', '<C-A-l>', require('smart-splits').resize_right, { desc = 'window: Resize current window RIGHT' })
-      -- stylua: ignore end
-    end,
   },
   {
     'm4xshen/hardtime.nvim',
+    event = 'VeryLazy',
     dependencies = { 'MunifTanjim/nui.nvim', 'nvim-lua/plenary.nvim' },
     opts = {
       disable_mouse = false,
@@ -247,6 +244,7 @@ return {
   },
   {
     'NStefan002/visual-surround.nvim',
+    event = 'VeryLazy',
     config = true,
   },
   {
@@ -342,7 +340,7 @@ return {
         -- preview_position = 'top',
       },
     },
-    lazy = false,
+    event = 'VeryLazy',
     keys = {
       {
         '<D-p>',

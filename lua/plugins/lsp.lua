@@ -1,11 +1,28 @@
--- Enable all LSP configurations from lsp/*.lua
-local servers = {}
-for _, config_path in ipairs(vim.api.nvim_get_runtime_file('lsp/*.lua', true)) do
-  local server_name = vim.fn.fnamemodify(config_path, ':t:r')
-  table.insert(servers, server_name)
+-- Prepend Mason's bin dir to PATH so LSP servers work even while mason.nvim is lazy-loaded.
+local mason_bin = vim.fn.stdpath('data') .. '/mason/bin'
+if not vim.env.PATH:find(mason_bin, 1, true) then
+  vim.env.PATH = mason_bin .. ':' .. vim.env.PATH
 end
 
-vim.lsp.enable(servers)
+-- Only scan this config's own lsp/ dir: plugins on the runtimepath ship their own
+-- lsp/*.lua (mason-lspconfig has after/lsp/omnisharp_mono.lua), which would otherwise
+-- end up in ensure_installed once those plugins are loaded.
+local function get_servers()
+  local servers = {}
+  for _, config_path in ipairs(vim.fn.glob(vim.fn.stdpath('config') .. '/lsp/*.lua', false, true)) do
+    table.insert(servers, vim.fn.fnamemodify(config_path, ':t:r'))
+  end
+  return servers
+end
+
+-- Defer `vim.lsp.enable` (which loads `vim.lsp` and scans `lsp/*.lua`) until a file is actually opened.
+vim.api.nvim_create_autocmd({ 'BufReadPre', 'BufNewFile' }, {
+  group = vim.api.nvim_create_augroup('lsp-enable-deferred', { clear = true }),
+  once = true,
+  callback = function()
+    vim.lsp.enable(get_servers())
+  end,
+})
 
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
@@ -81,16 +98,21 @@ vim.api.nvim_create_autocmd('LspAttach', {
 return {
   {
     'mason-org/mason.nvim',
+    cmd = { 'Mason', 'MasonInstall', 'MasonUninstall', 'MasonUninstallAll', 'MasonLog', 'MasonUpdate' },
     opts = {},
   },
   {
     'mason-org/mason-lspconfig.nvim',
+    cmd = { 'LspInstall', 'LspUninstall' },
+    event = 'VeryLazy',
     dependencies = {
       'mason-org/mason.nvim',
     },
-    opts = {
-      ensure_installed = servers,
-    },
+    opts = function()
+      return {
+        ensure_installed = get_servers(),
+      }
+    end,
   },
   {
     'folke/lazydev.nvim',
@@ -103,15 +125,14 @@ return {
   },
   {
     'Wansmer/symbol-usage.nvim',
-    event = 'BufReadPre', -- Need run before LspAttach if you use nvim 0.9. On 0.10 use 'LspAttach'
+    event = 'LspAttach',
     opts = {
       vt_position = 'end_of_line',
     },
   },
   {
     'stevearc/conform.nvim',
-    event = { 'BufReadPre', 'BufNewFile' },
-    cmd = { 'ConformInfo' },
+    cmd = { 'Format', 'ConformInfo' },
     opts = {
       formatters_by_ft = {
         lua = { 'stylua' },
@@ -135,7 +156,7 @@ return {
   },
   {
     'mfussenegger/nvim-lint',
-    event = { 'BufReadPre', 'BufNewFile' },
+    event = { 'BufWritePost', 'InsertLeave', 'VeryLazy' },
     config = function()
       local lint = require('lint')
 
@@ -143,15 +164,19 @@ return {
         lua = { 'luacheck' },
       }
 
+      local function run_lint()
+        -- luacheck reads the buffer from stdin and looks for .luacheckrc upward from its cwd,
+        -- so run it from the file's directory to pick up per-directory configs.
+        local dir = vim.fn.expand('%:p:h')
+        lint.try_lint(nil, { cwd = vim.fn.isdirectory(dir) == 1 and dir or nil })
+      end
+
       vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
         group = vim.api.nvim_create_augroup('lint', { clear = true }),
-        callback = function()
-          -- luacheck reads the buffer from stdin and looks for .luacheckrc upward from its cwd,
-          -- so run it from the file's directory to pick up per-directory configs.
-          local dir = vim.fn.expand('%:p:h')
-          lint.try_lint(nil, { cwd = vim.fn.isdirectory(dir) == 1 and dir or nil })
-        end,
+        callback = run_lint,
       })
+
+      run_lint()
     end,
   },
 }

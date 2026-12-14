@@ -1,4 +1,7 @@
 vim.filetype.add({
+  extension = {
+    mdx = 'mdx',
+  },
   filename = {
     ['.gitlab-ci.yml'] = 'yaml.gitlab',
     ['.gitlab-ci.yaml'] = 'yaml.gitlab',
