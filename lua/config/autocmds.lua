@@ -32,6 +32,14 @@ vim.api.nvim_create_autocmd('BufEnter', {
   group = vim.api.nvim_create_augroup('SpellCheck', { clear = true }),
 })
 
+-- Highlight yanked text
+vim.api.nvim_create_autocmd('TextYankPost', {
+  desc = 'Highlight yanked text',
+  callback = function()
+    vim.hl.hl_op({ timeout = 200 })
+  end,
+})
+
 -- When file suffix is `.cls` or `.trigger` and file_path include 'salesforce' then set filetype to `apex`
 vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
   pattern = { '*.cls', '*.trigger' },

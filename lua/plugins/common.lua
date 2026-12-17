@@ -155,25 +155,6 @@ return {
     config = true,
   },
   {
-    'tzachar/highlight-undo.nvim',
-    event = 'VeryLazy',
-    -- match the native TextYankPost highlight set up in init below
-    opts = {
-      hlgroup = 'IncSearch',
-      duration = 200,
-    },
-    init = function()
-      -- Put/undo/redo highlights are handled by this plugin; yank does not
-      -- modify the buffer so only a TextYankPost autocmd can cover it
-      vim.api.nvim_create_autocmd('TextYankPost', {
-        desc = 'Highlight yanked text',
-        callback = function()
-          vim.hl.hl_op({ timeout = 200 })
-        end,
-      })
-    end,
-  },
-  {
     'yorickpeterse/nvim-window',
     keys = {
       {
@@ -243,19 +224,6 @@ return {
     },
   },
   {
-    'NStefan002/visual-surround.nvim',
-    event = 'VeryLazy',
-    config = true,
-  },
-  {
-    'junegunn/vim-easy-align',
-    event = 'VeryLazy',
-    config = function()
-      -- don't use keys property, because is will lazy do
-      vim.keymap.set({ 'n', 'x' }, 'ga', '<Plug>(EasyAlign)')
-    end,
-  },
-  {
     'cbochs/portal.nvim',
     keys = {
       { '<leader>i', '<cmd>Portal jumplist forward<cr>', desc = 'Portal: Jump Forward' },
@@ -269,11 +237,6 @@ return {
       { 'e', "<cmd>lua require('spider').motion('e')<CR>", mode = { 'n', 'o', 'x' } },
       { 'b', "<cmd>lua require('spider').motion('b')<CR>", mode = { 'n', 'o', 'x' } },
     },
-  },
-  {
-    'kylechui/nvim-surround',
-    event = 'VeryLazy',
-    opts = true,
   },
   {
     'chrisgrieser/nvim-origami',

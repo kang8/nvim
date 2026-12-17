@@ -50,6 +50,9 @@ vim.diagnostic.config({
   },
 })
 
+-- Keep diagnostics off by default when reading code; toggle with `<leader>ud`.
+vim.diagnostic.enable(false)
+
 if not vim.g.vscode then
   require('vim._core.ui2').enable({})
 end

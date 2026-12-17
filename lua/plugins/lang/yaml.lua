@@ -9,24 +9,6 @@ return {
     end,
   },
   {
-    'stevearc/conform.nvim',
-    ft = 'yaml',
-    opts = function(_, opts)
-      if type(opts.formatters_by_ft) == 'table' then
-        opts.formatters_by_ft['yaml'] = { 'yamlfmt' }
-      end
-    end,
-  },
-  {
-    'mason-org/mason.nvim',
-    ft = 'yaml',
-    opts = {
-      ensure_installed = {
-        'yamlfmt',
-      },
-    },
-  },
-  {
     'b0o/schemastore.nvim',
     lazy = true,
   },

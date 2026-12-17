@@ -46,6 +46,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('n', '<c-k>', function()
       vim.diagnostic.jump({ count = -vim.v.count1 })
     end, 'Prev Diagnostic')
+    map('n', '<leader>ud', function()
+      local enabled = not vim.diagnostic.is_enabled()
+      vim.diagnostic.enable(enabled)
+      vim.notify('Diagnostics ' .. (enabled and 'enabled' or 'disabled'))
+    end, 'Toggle Diagnostics')
 
     -- Code actions
     map({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, 'Code Action')
@@ -59,9 +64,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('n', '<C-S-R>', function()
       require('telescope.builtin').lsp_document_symbols()
     end, 'Document Symbols')
-
-    -- Signature help in insert mode
-    map('i', '<c-k>', vim.lsp.buf.signature_help, 'Signature Help')
 
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     if not client then
@@ -87,11 +89,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.wo.foldexpr = 'v:lua.vim.lsp.foldexpr()'
       vim.wo.foldtext = 'v:lua.vim.lsp.foldtext()'
     end
-
-    -- Linked editing (e.g., auto-rename HTML tags)
-    if vim.lsp.linked_editing_range and client:supports_method('textDocument/linkedEditingRange') then
-      vim.lsp.linked_editing_range.enable(true)
-    end
   end,
 })
 
@@ -115,68 +112,10 @@ return {
     end,
   },
   {
-    'folke/lazydev.nvim',
-    ft = 'lua',
-    opts = {
-      library = {
-        { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
-      },
-    },
-  },
-  {
     'Wansmer/symbol-usage.nvim',
     event = 'LspAttach',
     opts = {
       vt_position = 'end_of_line',
     },
-  },
-  {
-    'stevearc/conform.nvim',
-    cmd = { 'Format', 'ConformInfo' },
-    opts = {
-      formatters_by_ft = {
-        lua = { 'stylua' },
-      },
-    },
-    config = function(_, opts)
-      require('conform').setup(opts)
-
-      vim.api.nvim_create_user_command('Format', function(args)
-        local range = nil
-        if args.count ~= -1 then
-          local end_line = vim.api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, true)[1]
-          range = {
-            start = { args.line1, 0 },
-            ['end'] = { args.line2, end_line:len() },
-          }
-        end
-        require('conform').format({ async = true, lsp_fallback = true, range = range })
-      end, { range = true })
-    end,
-  },
-  {
-    'mfussenegger/nvim-lint',
-    event = { 'BufWritePost', 'InsertLeave', 'VeryLazy' },
-    config = function()
-      local lint = require('lint')
-
-      lint.linters_by_ft = {
-        lua = { 'luacheck' },
-      }
-
-      local function run_lint()
-        -- luacheck reads the buffer from stdin and looks for .luacheckrc upward from its cwd,
-        -- so run it from the file's directory to pick up per-directory configs.
-        local dir = vim.fn.expand('%:p:h')
-        lint.try_lint(nil, { cwd = vim.fn.isdirectory(dir) == 1 and dir or nil })
-      end
-
-      vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
-        group = vim.api.nvim_create_augroup('lint', { clear = true }),
-        callback = run_lint,
-      })
-
-      run_lint()
-    end,
   },
 }

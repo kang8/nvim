@@ -36,17 +36,6 @@ return {
     end,
   },
   {
-    'echasnovski/mini.trailspace',
-    event = 'VeryLazy',
-    config = function()
-      require('mini.trailspace').setup({})
-
-      vim.api.nvim_create_user_command('TrimTrailspace', function()
-        require('mini.trailspace').trim()
-      end, {})
-    end,
-  },
-  {
     'nvim-lualine/lualine.nvim',
     cond = function()
       return not vim.g.vscode
@@ -114,12 +103,7 @@ return {
       -- With cmdheight=0, pending keys (e.g. `d3`) have nowhere to render; show them in the statusline (%S).
       vim.o.showcmdloc = 'statusline'
     end,
-    opts = function()
-      return {
-        -- blink.cmp positions its cmdline menu itself; move it along with the centered cmdline window.
-        on_reposition = require('tiny-cmdline').adapters.blink,
-      }
-    end,
+    opts = {},
   },
   {
     'Bekaboo/dropbar.nvim',

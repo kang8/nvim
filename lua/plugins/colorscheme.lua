@@ -10,7 +10,6 @@ return {
       -- Explicit list avoids running `catppuccin.lib.detect_integrations` (which scans every plugin) on startup.
       auto_integrations = false,
       integrations = {
-        blink_cmp = true,
         diffview = true,
         dropbar = { enabled = true, color_mode = true },
         gitsigns = true,
@@ -18,7 +17,6 @@ return {
         illuminate = true,
         mason = true,
         mini = true,
-        nvim_surround = true,
         nvimtree = true,
         render_markdown = true,
         telescope = true,

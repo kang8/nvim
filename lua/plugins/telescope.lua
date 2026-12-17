@@ -2,9 +2,6 @@ return {
   {
     'nvim-telescope/telescope.nvim',
     cmd = 'Telescope',
-    dependencies = {
-      'debugloop/telescope-undo.nvim',
-    },
     keys = {
       { '<leader>,', '<cmd>Telescope buffers show_all_buffers=true<cr>', desc = 'Switch Buffer' },
       { '<leader>:', '<cmd>Telescope command_history<cr>', desc = 'Command History' },
@@ -23,7 +20,6 @@ return {
       { '<leader>sm', '<cmd>Telescope marks<cr>', desc = 'Jump to Mark' },
       { '<leader>so', '<cmd>Telescope vim_options<cr>', desc = 'Options' },
       { '<leader>sr', '<cmd>Telescope oldfiles<cr>', desc = 'Recent' },
-      { '<leader>su', '<cmd>Telescope undo<cr>', desc = 'Undo' },
       -- personal preference
       { '<C-S-f>', '<cmd>Telescope live_grep<cr>', desc = 'Find in Files (Grep)' },
     },
@@ -52,7 +48,6 @@ return {
           },
         },
       }, opts or {}))
-      require('telescope').load_extension('undo')
     end,
   },
 }
