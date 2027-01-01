@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: dprint/check@v2.7
+      - uses: dprint/check@v2.8
         with:
           cache: true
   spelling:
